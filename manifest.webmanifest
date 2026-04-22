@@ -1,0 +1,19 @@
+{
+  "name": "Przewijaj z Tymkiem",
+  "short_name": "Tymek",
+  "description": "Sensoryczna aplikacja do przewijania obrazów dla Tymka.",
+  "lang": "pl",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#f3e9dc",
+  "theme_color": "#f3e9dc",
+  "categories": ["education", "kids"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

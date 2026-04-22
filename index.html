@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <title>Przewijaj z Tymkiem</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f3e9dc" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon.svg" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="no-select">
+  <div id="orientationWarning" class="overlay" hidden>
+    <div class="dialog">
+      <p>Obróć tablet poziomo</p>
+    </div>
+  </div>
+
+  <section id="landing" class="landing">
+    <div class="landing-inner">
+      <div class="logo-blob" aria-hidden="true">🌼</div>
+      <h1>Przewijaj z Tymkiem</h1>
+      <p class="subtitle">Dotknij, aby rozpocząć</p>
+      <button id="startButton" class="start-btn" type="button" aria-label="Rozpocznij">
+        <span class="start-btn-core"></span>
+        <span class="start-btn-label">Start</span>
+      </button>
+      <p class="install-hint" id="installHint" hidden>Dodaj do ekranu głównego, aby działało najlepiej.</p>
+      <button id="installBtn" class="install-btn" type="button" hidden>Zainstaluj aplikację</button>
+    </div>
+  </section>
+
+  <main id="app" class="app" hidden>
+    <div id="scroller" class="scroller" aria-label="Galeria obrazów">
+      <div id="track" class="track"></div>
+      <div class="vignette" aria-hidden="true"></div>
+      <div class="center-marker" aria-hidden="true"></div>
+    </div>
+
+    <div id="cornerHold" class="corner-hold" aria-hidden="true">
+      <svg viewBox="0 0 64 64" class="corner-ring">
+        <circle cx="32" cy="32" r="28" class="corner-ring-bg"></circle>
+        <circle cx="32" cy="32" r="28" class="corner-ring-fg"></circle>
+      </svg>
+    </div>
+
+    <div id="fader" class="fader" aria-hidden="true"></div>
+  </main>
+
+  <dialog id="settings" class="settings">
+    <form method="dialog" class="settings-inner">
+      <header class="settings-head">
+        <h2>Ustawienia</h2>
+        <button type="button" class="close-btn" id="settingsClose" aria-label="Zamknij">✕</button>
+      </header>
+
+      <section class="setting-group">
+        <label for="micSens">Czułość mikrofonu</label>
+        <div class="slider-row">
+          <input type="range" id="micSens" min="0" max="100" value="60" />
+          <span class="slider-val" id="micSensVal">60</span>
+        </div>
+        <div class="meter"><div id="micMeter" class="meter-fill"></div></div>
+        <p class="hint">Głośny dźwięk zmieni obrazy.</p>
+      </section>
+
+      <section class="setting-group">
+        <label for="shakeSens">Czułość wstrząsu</label>
+        <div class="slider-row">
+          <input type="range" id="shakeSens" min="0" max="100" value="55" />
+          <span class="slider-val" id="shakeSensVal">55</span>
+        </div>
+        <p class="hint">Potrząśnięcie tabletem zmieni obrazy.</p>
+      </section>
+
+      <section class="setting-group">
+        <label for="volume">Głośność</label>
+        <div class="slider-row">
+          <input type="range" id="volume" min="0" max="100" value="70" />
+          <span class="slider-val" id="volumeVal">70</span>
+        </div>
+      </section>
+
+      <section class="setting-group">
+        <label for="inertia">Bezwładność przewijania</label>
+        <div class="slider-row">
+          <input type="range" id="inertia" min="0" max="100" value="50" />
+          <span class="slider-val" id="inertiaVal">50</span>
+        </div>
+        <p class="hint">Im większa, tym dłużej karty kręcą się jak ruletka.</p>
+      </section>
+
+      <section class="setting-group toggle-group">
+        <label for="fullscreenToggle">Pełny ekran</label>
+        <input type="checkbox" id="fullscreenToggle" class="toggle" />
+      </section>
+
+      <section class="setting-group toggle-group">
+        <label for="micEnabled">Mikrofon włączony</label>
+        <input type="checkbox" id="micEnabled" class="toggle" checked />
+      </section>
+
+      <section class="setting-group toggle-group">
+        <label for="shakeEnabled">Wstrząs włączony</label>
+        <input type="checkbox" id="shakeEnabled" class="toggle" checked />
+      </section>
+
+      <section class="setting-group">
+        <h3>Galeria</h3>
+        <p class="hint">Dodaj własne obrazy i dźwięki.</p>
+        <div class="upload-row">
+          <label class="upload-btn">
+            <input type="file" id="addImage" accept="image/*" multiple hidden />
+            <span>Dodaj obraz</span>
+          </label>
+          <label class="upload-btn">
+            <input type="file" id="addSound" accept="audio/*" multiple hidden />
+            <span>Dodaj dźwięk</span>
+          </label>
+        </div>
+        <div id="gallery" class="gallery"></div>
+        <div class="pairing-row">
+          <button type="button" id="resetDefaults" class="link-btn">Przywróć domyślne</button>
+        </div>
+      </section>
+    </form>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
