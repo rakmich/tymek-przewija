@@ -1,4 +1,4 @@
-const VERSION = 'tymek-v4';
+const VERSION = 'tymek-v6';
 const CORE = [
   './',
   './index.html',
@@ -11,6 +11,7 @@ const CORE = [
   './js/scroller.js',
   './js/sensors.js',
   './js/settings.js',
+  './js/version.js',
   './icons/icon.svg'
 ];
 
