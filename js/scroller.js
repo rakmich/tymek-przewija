@@ -34,8 +34,10 @@ export class Scroller {
     this.frictionPerFrame = 0.8725; // per-frame multiplier at 60fps; higher = longer spin
     this.minFriction = 0.001;
 
-    // Multi-touch guard (palm rejection)
-    this.pointers = new Set();
+    // Multi-touch tracking: map of pointerId -> last clientY.
+    // Drag uses whichever pointer is currently "primary"; when primary lifts,
+    // we transfer to another active pointer so multi-finger scrolling is seamless.
+    this.pointers = new Map();
 
     this._onPointerDown = this._onPointerDown.bind(this);
     this._onPointerMove = this._onPointerMove.bind(this);
@@ -52,10 +54,8 @@ export class Scroller {
     window.addEventListener('pointerup', this._onPointerUp, { passive: false });
     window.addEventListener('pointercancel', this._onPointerUp, { passive: false });
     this.el.addEventListener('wheel', this._onWheel, { passive: false });
-    // Block multi-touch gestures at the source
-    this.el.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 1) e.preventDefault();
-    }, { passive: false });
+    // Block browser gestures (pinch-zoom etc.) but allow multi-touch pointer events through.
+    // `touch-action: none` on .scroller handles pinch/zoom; we only need to kill iOS gestures.
     this.el.addEventListener('gesturestart', (e) => e.preventDefault());
     this.el.addEventListener('contextmenu', (e) => e.preventDefault());
   }
@@ -153,25 +153,24 @@ export class Scroller {
   }
 
   _onPointerDown(e) {
-    // Palm rejection: ignore if another pointer already active
-    this.pointers.add(e.pointerId);
-    if (this.pointers.size > 1) {
-      // second touch: do not hijack, and cancel current drag
-      this.dragging = false;
-      return;
-    }
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    this.pointerActive = e.pointerId;
-    this.dragging = true;
-    this.lastTouchY = e.clientY;
-    this.velSamples = [{ y: e.clientY, t: performance.now() }];
-    this.velocity = 0;
-    this.el.setPointerCapture?.(e.pointerId);
+    this.pointers.set(e.pointerId, e.clientY);
+    // First pointer starts the drag; additional fingers are just tracked so that
+    // when the primary one lifts, we can seamlessly hand off drag to another.
+    if (this.pointerActive === null) {
+      this.pointerActive = e.pointerId;
+      this.dragging = true;
+      this.lastTouchY = e.clientY;
+      this.velSamples = [{ y: e.clientY, t: performance.now() }];
+      this.velocity = 0;
+      this.el.setPointerCapture?.(e.pointerId);
+    }
   }
 
   _onPointerMove(e) {
+    if (!this.pointers.has(e.pointerId)) return;
+    this.pointers.set(e.pointerId, e.clientY);
     if (!this.dragging || e.pointerId !== this.pointerActive) return;
-    if (this.pointers.size > 1) return;
     e.preventDefault();
     const dy = e.clientY - this.lastTouchY;
     this.lastTouchY = e.clientY;
@@ -182,8 +181,20 @@ export class Scroller {
   }
 
   _onPointerUp(e) {
+    const wasPrimary = e.pointerId === this.pointerActive;
     this.pointers.delete(e.pointerId);
-    if (e.pointerId !== this.pointerActive) return;
+    if (!wasPrimary) return;
+
+    // Hand off drag to another tracked pointer if any remain.
+    if (this.pointers.size > 0) {
+      const [nextId, nextY] = this.pointers.entries().next().value;
+      this.pointerActive = nextId;
+      this.lastTouchY = nextY;
+      this.velSamples = [{ y: nextY, t: performance.now() }];
+      this.el.setPointerCapture?.(nextId);
+      return;
+    }
+
     this.pointerActive = null;
     if (!this.dragging) return;
     this.dragging = false;

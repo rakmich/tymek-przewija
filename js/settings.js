@@ -2,8 +2,9 @@
 
 import { getAllItems, putItem, deleteItem, getSetting, setSetting } from './db.js';
 import { registerCustomSound, clearCustomSounds } from './audio.js';
+import { VERSION } from './version.js';
 
-const HOLD_MS = 5000;
+const HOLD_MS = 4000;
 
 export class Settings {
   constructor({ dialog, corner, onChange }) {
@@ -26,6 +27,11 @@ export class Settings {
     this.addImage = document.getElementById('addImage');
     this.addSound = document.getElementById('addSound');
     this.resetBtn = document.getElementById('resetDefaults');
+    this.versionTag = document.getElementById('appVersion');
+    if (this.versionTag) {
+      const fromCache = navigator.serviceWorker?.controller ? ' · z cache' : '';
+      this.versionTag.textContent = `Wersja ${VERSION}${fromCache}`;
+    }
 
     this.values = {
       micSens: 60, shakeSens: 55, volume: 70, inertia: 50,

@@ -160,10 +160,28 @@ body { position: fixed; inset: 0; }
   overflow: hidden;
 }
 
+/* Bottom safe zone: keeps touches away from the Android gesture-nav edge
+   so swiping near the bottom doesn't summon the system nav bar. */
+.app::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: max(env(safe-area-inset-bottom, 0px), 36px);
+  background: var(--bg);
+  z-index: 3;
+  pointer-events: auto;
+  touch-action: none;
+}
+
 /* Scroller */
 .scroller {
   position: absolute;
-  inset: 0;
+  left: 0;
+  right: 0;
+  top: env(safe-area-inset-top, 0px);
+  bottom: max(env(safe-area-inset-bottom, 0px), 36px);
   touch-action: none;
   will-change: transform;
 }
@@ -225,38 +243,40 @@ body { position: fixed; inset: 0; }
   pointer-events: none;
 }
 
-/* Corner hold */
+/* Corner hold — sized so the progress ring stays visible around a child's fingertip */
 .corner-hold {
   position: absolute;
   top: 0;
   right: 0;
-  width: 18vmin;
-  height: 18vmin;
-  max-width: 160px;
-  max-height: 160px;
+  width: 28vmin;
+  height: 28vmin;
+  max-width: 260px;
+  max-height: 260px;
+  min-width: 160px;
+  min-height: 160px;
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 5;
 }
 .corner-ring {
-  width: 60%;
-  height: 60%;
+  width: 82%;
+  height: 82%;
   opacity: 0;
   transition: opacity 0.25s var(--easing);
   transform: rotate(-90deg);
 }
-.corner-ring.active { opacity: 0.45; }
+.corner-ring.active { opacity: 0.5; }
 .corner-ring-bg {
   fill: none;
   stroke: var(--ink-soft);
-  stroke-width: 2;
-  opacity: 0.3;
+  stroke-width: 2.5;
+  opacity: 0.35;
 }
 .corner-ring-fg {
   fill: none;
   stroke: var(--ink);
-  stroke-width: 4;
+  stroke-width: 5;
   stroke-linecap: round;
   stroke-dasharray: 176;
   stroke-dashoffset: 176;
@@ -282,22 +302,46 @@ body { position: fixed; inset: 0; }
   border-radius: var(--radius);
   background: var(--card);
   color: var(--ink);
-  max-width: min(92vw, 720px);
-  width: 92vw;
-  max-height: 92vh;
+  max-width: min(88vw, 720px);
+  width: 88vw;
+  /* Use dynamic viewport so mobile browser chrome doesn't clip the footer */
+  max-height: 82vh;
+  max-height: 82dvh;
+  margin: auto;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+  overflow: hidden; /* clip rounded corners; inner handles scroll */
 }
 .settings::backdrop {
   background: rgba(40, 30, 20, 0.35);
   backdrop-filter: blur(3px);
 }
 .settings-inner {
-  padding: 1.4rem 1.6rem;
-  max-height: 92vh;
+  padding: 1.2rem 1.4rem;
+  max-height: 82vh;
+  max-height: 82dvh;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 1.2rem;
+  gap: 1.1rem;
+}
+
+/* Short-screen phones (landscape) — tighter padding, more margin around */
+@media (max-height: 520px) {
+  .settings {
+    max-width: min(84vw, 640px);
+    width: 84vw;
+    max-height: 86dvh;
+  }
+  .settings-inner {
+    padding: 0.9rem 1.1rem;
+    gap: 0.8rem;
+    max-height: 86dvh;
+  }
+  .settings-head h2 { font-size: 1.15rem; }
+  .setting-group label { font-size: 0.95rem; }
+  .hint { font-size: 0.8rem; }
 }
 .settings-head {
   display: flex;
@@ -481,6 +525,18 @@ body { position: fixed; inset: 0; }
   text-decoration: underline;
   font-size: 0.9rem;
   cursor: pointer;
+}
+
+.settings-foot {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.4rem;
+  border-top: 1px solid var(--bg-2);
+}
+.version-tag {
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (max-aspect-ratio: 1/1) {
